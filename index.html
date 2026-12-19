@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Не та кнопка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0A0A0C;
+      --surface: #121216;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #F4F4F6;
+      --text-secondary: #8E8E98;
+      --accent: #FFFFFF;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Тонкое радиальное свечение и сетка в фоне */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60% 45% at 50% 42%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(40% 35% at 50% 100%, rgba(99, 102, 241, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
+      transition: background 0.8s var(--ease-spring);
+    }
+
+    .ambient-bg.glow-stage-2 {
+      background:
+        radial-gradient(60% 45% at 50% 42%, rgba(167, 139, 250, 0.10) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(40% 35% at 50% 100%, rgba(99, 102, 241, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .ambient-bg.glow-stage-3 {
+      background:
+        radial-gradient(65% 50% at 50% 42%, rgba(251, 191, 36, 0.12) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(50% 40% at 50% 100%, rgba(168, 85, 247, 0.14) 0%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .ambient-bg.glow-inverted {
+      background:
+        radial-gradient(75% 60% at 50% 45%, hsla(var(--reality-hue, 220), 65%, 58%, 0.16) 0%, rgba(255, 255, 255, 0) 72%),
+        radial-gradient(50% 40% at 50% 100%, hsla(calc(var(--reality-hue, 220) + 40), 70%, 55%, 0.14) 0%, rgba(0, 0, 0, 0) 72%);
+      transition: background 0.45s var(--ease-spring);
+    }
+
+    /* Режим «Теперь кнопка — это вы»: вся страница интерактивна */
+    body.role-inverted {
+      cursor: pointer;
+    }
+
+    body.role-inverted #main-shell {
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    body.role-inverted.reality-pressed #main-shell {
+      transform: scale(0.988);
+    }
+
+    #main-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+      transform: scale(0.92) !important;
+    }
+
+    @keyframes realityRipple {
+      0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.55; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+
+    .reality-ripple {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      border: 1.5px solid hsla(var(--reality-hue, 220), 80%, 72%, 0.55);
+      background: radial-gradient(circle, hsla(var(--reality-hue, 220), 80%, 72%, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 30;
+      animation: realityRipple 0.55s var(--ease-spring) forwards;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Анимации основной кнопки */
+    #main-btn {
+      position: relative;
+      transition:
+        transform 0.25s var(--ease-spring),
+        background-color 0.4s var(--ease-spring),
+        border-color 0.4s var(--ease-spring),
+        box-shadow 0.4s var(--ease-spring),
+        color 0.4s var(--ease-spring);
+      user-select: none;
+    }
+
+    #main-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    #main-btn:active {
+      transform: translateY(1px) scale(0.975);
+    }
+
+    @keyframes dullShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) rotate(-0.8deg); }
+      40% { transform: translateX(5px) rotate(0.8deg); }
+      60% { transform: translateX(-3px) rotate(-0.4deg); }
+      80% { transform: translateX(3px) rotate(0.4deg); }
+    }
+
+    .shake {
+      animation: dullShake 0.38s var(--ease-spring);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.18),
+          0 0 28px rgba(255, 255, 255, 0.12),
+          0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.35),
+          0 0 46px rgba(251, 191, 36, 0.22),
+          0 16px 40px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    .btn-stage-3 {
+      animation: pulseGlow 2.1s ease-in-out infinite;
+    }
+
+    @keyframes urlFlash {
+      0% { background-color: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+      100% { background-color: transparent; }
+    }
+
+    .url-hash-flash {
+      animation: urlFlash 0.65s var(--ease-spring);
+      border-radius: 6px;
+    }
+
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-enter {
+      animation: cardEnter 0.55s var(--ease-spring) forwards;
+    }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up {
+      animation: fadeUp 0.38s var(--ease-spring) forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Тонкий тост */
+    #toast {
+      transition: transform 0.35s var(--ease-spring), opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <!-- Фоновый свет -->
+  <div id="ambient-bg" class="ambient-bg"></div>
+
+  <!-- Верхняя панель с превью адресной строки и кнопкой звука -->
+  <header class="relative z-20 w-full max-w-3xl mx-auto px-4 pt-5 sm:pt-7 flex items-center justify-between gap-3">
+    <!-- Превью адресной строки (чтобы на мобильных тоже было видно смену URL) -->
+    <div
+      class="flex-1 min-w-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#121216]/90 border border-white/[0.08] backdrop-blur-md shadow-lg"
+      aria-label="Текущий адрес страницы"
+    >
+      <span class="flex items-center gap-1.5 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-white/15"></span>
+        <svg class="w-3.5 h-3.5 text-[#8E8E98]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </span>
+      <div class="mono text-xs sm:text-[13px] truncate text-[#8E8E98]">
+        <span id="url-base">secret-button.app</span><span id="url-hash" class="text-[#F4F4F6] font-medium px-1 transition-colors">#not-this-one</span>
+      </div>
+    </div>
+
+    <!-- Кнопка вкл/выкл звука -->
+    <button
+      id="mute-btn"
+      type="button"
+      class="shrink-0 w-10 h-10 rounded-full bg-[#121216]/90 border border-white/[0.08] backdrop-blur-md flex items-center justify-center text-[#8E8E98] hover:text-white hover:border-white/[0.18] transition-all active:scale-95"
+      title="Звук"
+      aria-label="Переключить звук"
+    >
+      <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Основной контент -->
+  <div id="main-shell" class="relative z-10 flex-1 flex flex-col w-full">
+  <main class="flex-1 flex flex-col items-center justify-center px-5 py-12 w-full max-w-xl mx-auto">
+    <!-- Единый экран с кнопкой и переворотом ролей -->
+    <section id="stage-view" class="w-full flex flex-col items-center text-center">
+      <!-- Индикатор шагов -->
+      <div class="flex items-center gap-2 mb-8" aria-hidden="true">
+        <span class="step-dot w-4 h-1.5 rounded-full bg-white/90 transition-all duration-300"></span>
+        <span class="step-dot w-1.5 h-1.5 rounded-full bg-white/15 transition-all duration-300"></span>
+        <span class="step-dot w-1.5 h-1.5 rounded-full bg-white/15 transition-all duration-300"></span>
+        <span class="step-dot w-1.5 h-1.5 rounded-full bg-white/15 transition-all duration-300"></span>
+      </div>
+
+      <!-- Сама кнопка -->
+      <button
+        id="main-btn"
+        type="button"
+        class="px-9 py-4 rounded-2xl bg-[#1A1A20] text-[#E4E4E9] border border-white/[0.10] text-base sm:text-lg font-medium tracking-[-0.01em] shadow-[0_8px_30px_rgba(0,0,0,0.45)] hover:border-white/[0.18] hover:bg-[#202028] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+      >
+        Не та кнопка
+      </button>
+
+      <!-- Подпись под кнопкой / комментарий о том, как пользователь «нажался» -->
+      <p id="subtitle" class="mt-6 text-sm sm:text-[15px] leading-relaxed text-[#8E8E98] max-w-sm min-h-[3.2rem]">
+        Просто обычная кнопка. Ничего интересного.
+      </p>
+
+      <!-- Счётчик попыток / кликов по реальности -->
+      <div id="attempts-pill" class="mt-3 opacity-0 transition-opacity duration-500 mono text-[11px] uppercase tracking-[0.12em] text-white/40">
+        <span id="attempts-label">Попыток</span>: <span id="attempts-count">0</span>
+      </div>
+
+      <!-- Подсказка в инвертированном режиме -->
+      <div id="inverted-hint" class="hidden mt-6 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-[#A1A1AA]">
+        Нажмите на любое пустое место экрана
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер -->
+  <footer class="relative z-20 pb-6 px-4 text-center flex flex-col items-center gap-3">
+    <button
+      id="reset-btn"
+      type="button"
+      class="hidden px-4 py-2 rounded-full bg-[#16161B]/90 text-[#D4D4DC] border border-white/[0.10] text-xs font-medium hover:bg-[#1E1E25] hover:border-white/[0.20] active:scale-[0.97] transition-all"
+    >
+      Вернуть всё как было
+    </button>
+    <p class="mono text-[11px] text-white/25 tracking-wide">
+      Навайбкожено специально для AvitoTech · 2026
+    </p>
+  </footer>
+  </div>
+
+  <!-- Тост-уведомление -->
+  <div
+    id="toast"
+    role="status"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none z-50 px-4 py-2.5 rounded-full bg-[#1C1C22]/95 border border-white/[0.14] text-xs sm:text-[13px] font-medium text-white shadow-2xl backdrop-blur-md whitespace-nowrap"
+  >
+    Реальность восстановлена
+  </div>
+
+  <script>
+    (() => {
+      // Ключ хранения в localStorage
+      const STORAGE_KEY = 'secret_button_inverted_v2';
+
+      // Конфигурация шагов 0–3
+      const STEPS = [
+        {
+          hash: '#not-this-one',
+          title: 'Не та кнопка',
+          btnText: 'Не та кнопка',
+          subtitle: 'Просто обычная кнопка. Ничего интересного.',
+          btnClass: 'bg-[#1A1A20] text-[#E4E4E9] border-white/[0.10] hover:bg-[#202028] hover:border-white/[0.18]',
+          glowClass: ''
+        },
+        {
+          hash: '#seriously-not-this-one',
+          title: 'Серьёзно, не та',
+          btnText: 'Всё ещё не та',
+          subtitle: 'Серьёзно? Она же прямо написала. И да, адресная строка только что изменилась.',
+          btnClass: 'bg-[#1D1D25] text-[#ECECF2] border-white/[0.16] hover:bg-[#24242E] hover:border-white/[0.25]',
+          glowClass: ''
+        },
+        {
+          hash: '#okay-almost',
+          title: 'Ладно, почти…',
+          btnText: 'Ладно, почти',
+          subtitle: 'Хорошо, я начинаю уставать. Ещё один клик — и я сдамся.',
+          btnClass: 'bg-[#221F30] text-[#F3F0FF] border-violet-400/35 hover:bg-[#2A263B] hover:border-violet-400/55 shadow-[0_0_24px_rgba(139,92,246,0.18)]',
+          glowClass: 'glow-stage-2'
+        },
+        {
+          hash: '#ok-now-you-are-the-button',
+          title: 'Теперь кнопка — это вы',
+          btnText: 'Я всё. Теперь кнопка — это вы.',
+          subtitle: 'Передаю полномочия. Кликните в любое пустое место, чтобы проверить, как это ощущается.',
+          btnClass: 'bg-[#141418] text-[#8E8E98] border-white/[0.08] shadow-none text-xs sm:text-sm px-6 py-3',
+          glowClass: 'glow-inverted'
+        }
+      ];
+
+      // Ироничные реплики бывшей кнопки при кликах по «странице-кнопке»
+      const REALITY_COMMENTS = [
+        'Суховато. Без души.',
+        'О, неплохой тап. Но я нажималась лучше.',
+        'Вы только что нажали на собственное терпение.',
+        'Ритм 6/10. Чувствуется неуверенность в запястье.',
+        'Это уже 5-й раз. Вы точно судья, а не QA?',
+        'Слегка пережато. Попробуйте легче, как в пятницу перед релизом.',
+        'Я бы за такой клик выдала себе 200 OK с осуждением.',
+        'Хм. А вам идёт быть элементом интерфейса.',
+        'Аккуратнее, вы сейчас кликаете по своей же реальности.',
+        'Стабильный отклик. Добавил бы вас в дизайн-систему.'
+      ];
+
+      // DOM-элементы
+      const ambientBg = document.getElementById('ambient-bg');
+      const urlBaseEl = document.getElementById('url-base');
+      const urlHashEl = document.getElementById('url-hash');
+      const mainBtn = document.getElementById('main-btn');
+      const subtitleEl = document.getElementById('subtitle');
+      const attemptsPill = document.getElementById('attempts-pill');
+      const attemptsLabelEl = document.getElementById('attempts-label');
+      const attemptsCountEl = document.getElementById('attempts-count');
+      const invertedHint = document.getElementById('inverted-hint');
+      const stepDots = Array.from(document.querySelectorAll('.step-dot'));
+      const resetBtn = document.getElementById('reset-btn');
+      const toastEl = document.getElementById('toast');
+      const muteBtn = document.getElementById('mute-btn');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      // Показываем реальный хост в превью URL
+      const hostDisplay = (window.location.host || 'secret-button.app') + window.location.pathname.replace(/\/$/, '');
+      urlBaseEl.textContent = hostDisplay.length > 34 ? 'secret-button.app' : hostDisplay;
+
+      // Состояние приложения
+      let state = {
+        step: 0,
+        clicks: 0,
+        realityClicks: 0,
+        hue: 220,
+        muted: false
+      };
+
+      // --- Web Audio API (без внешних файлов) ---
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (state.muted) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSound(step) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        if (step === 1) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (step === 2) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.11);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (step === 3) {
+          // Спуск вниз — «сдача полномочий»
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.35);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      }
+
+      function playRealityClickSound(count) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const baseFreq = 200 + ((count * 37) % 240);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, now + 0.09);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+
+      // --- Утилиты ---
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function updateUrl(hash, flash = false) {
+        try {
+          history.replaceState(null, '', hash);
+        } catch (e) {}
+
+        urlHashEl.textContent = hash;
+        if (flash) {
+          urlHashEl.classList.remove('url-hash-flash');
+          void urlHashEl.offsetWidth;
+          urlHashEl.classList.add('url-hash-flash');
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-6');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-6');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function renderMuteIcon() {
+        iconSoundOn.classList.toggle('hidden', state.muted);
+        iconSoundOff.classList.toggle('hidden', !state.muted);
+      }
+
+      function applyHue() {
+        document.documentElement.style.setProperty('--reality-hue', String(state.hue));
+      }
+
+      function setSubtitleAnimated(text) {
+        subtitleEl.classList.remove('fade-up');
+        void subtitleEl.offsetWidth;
+        subtitleEl.textContent = text;
+        subtitleEl.classList.add('fade-up');
+      }
+
+      function spawnRipple(x, y) {
+        const el = document.createElement('span');
+        el.className = 'reality-ripple';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 580);
+      }
+
+      function renderStep(stepIndex, options = {}) {
+        const { fromRefresh = false, flashUrl = true } = options;
+        const clamped = Math.min(Math.max(stepIndex, 0), 3);
+        const cfg = STEPS[clamped];
+
+        document.title = cfg.title;
+        updateUrl(cfg.hash, flashUrl);
+        applyHue();
+
+        ambientBg.className = `ambient-bg ${cfg.glowClass}`;
+
+        mainBtn.textContent = cfg.btnText;
+        mainBtn.disabled = clamped === 3;
+        mainBtn.className =
+          'rounded-2xl border font-medium tracking-[-0.01em] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 transition-all duration-300 ' +
+          (clamped < 3
+            ? 'px-9 py-4 text-base sm:text-lg shadow-[0_8px_30px_rgba(0,0,0,0.45)] '
+            : '') +
+          cfg.btnClass;
+
+        stepDots.forEach((dot, i) => {
+          if (i <= clamped) {
+            dot.className = 'step-dot w-4 h-1.5 rounded-full bg-white/90 transition-all duration-300';
+          } else {
+            dot.className = 'step-dot w-1.5 h-1.5 rounded-full bg-white/15 transition-all duration-300';
+          }
+        });
+
+        if (clamped < 3) {
+          document.body.classList.remove('role-inverted', 'reality-pressed');
+          invertedHint.classList.add('hidden');
+          resetBtn.classList.add('hidden');
+
+          const nextSubtitle =
+            fromRefresh && clamped >= 1
+              ? 'Думали, F5 поможет? Я всё помню.'
+              : cfg.subtitle;
+          setSubtitleAnimated(nextSubtitle);
+
+          attemptsLabelEl.textContent = 'Попыток';
+          if (state.clicks > 0) {
+            attemptsPill.classList.remove('opacity-0');
+            attemptsCountEl.textContent = state.clicks;
+          } else {
+            attemptsPill.classList.add('opacity-0');
+          }
+        } else {
+          document.body.classList.add('role-inverted');
+          invertedHint.classList.remove('hidden');
+          resetBtn.classList.remove('hidden');
+
+          const comment =
+            state.realityClicks > 0
+              ? REALITY_COMMENTS[(state.realityClicks - 1) % REALITY_COMMENTS.length]
+              : fromRefresh
+                ? 'Вы вернулись — но роли всё ещё поменяны. Теперь кнопка — это вы.'
+                : cfg.subtitle;
+          setSubtitleAnimated(comment);
+
+          attemptsLabelEl.textContent = 'Кликов по реальности';
+          attemptsPill.classList.remove('opacity-0');
+          attemptsCountEl.textContent = state.realityClicks;
+        }
+      }
+
+      // --- Обработчики событий ---
+      mainBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.step >= 3) return;
+
+        state.step += 1;
+        state.clicks += 1;
+
+        if (state.step <= 2) {
+          mainBtn.classList.remove('shake');
+          void mainBtn.offsetWidth;
+          mainBtn.classList.add('shake');
+        }
+
+        playSound(state.step);
+        saveState();
+        renderStep(state.step, { fromRefresh: false, flashUrl: true });
+      });
+
+      // Клик по любому пустому месту страницы в инвертированном режиме
+      document.body.addEventListener('click', (e) => {
+        if (state.step !== 3) return;
+        if (e.target.closest('#mute-btn, #reset-btn, #main-btn')) return;
+
+        state.realityClicks += 1;
+        state.hue = (state.hue + 28) % 360;
+        applyHue();
+
+        document.body.classList.add('reality-pressed');
+        setTimeout(() => document.body.classList.remove('reality-pressed'), 160);
+
+        spawnRipple(e.clientX, e.clientY);
+        playRealityClickSound(state.realityClicks);
+
+        const comment = REALITY_COMMENTS[(state.realityClicks - 1) % REALITY_COMMENTS.length];
+        setSubtitleAnimated(comment);
+
+        attemptsCountEl.textContent = state.realityClicks;
+        saveState();
+      });
+
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.muted = !state.muted;
+        renderMuteIcon();
+        saveState();
+      });
+
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const keepMuted = state.muted;
+        state = {
+          step: 0,
+          clicks: 0,
+          realityClicks: 0,
+          hue: 220,
+          muted: keepMuted
+        };
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {}
+        saveState();
+        renderStep(0, { fromRefresh: false, flashUrl: true });
+        showToast('Всё вернулось как было');
+      });
+
+      // --- Инициализация при загрузке ---
+      const saved = loadState();
+      if (saved && typeof saved.step === 'number') {
+        state = { ...state, ...saved };
+        renderMuteIcon();
+        renderStep(state.step, { fromRefresh: state.step > 0, flashUrl: false });
+      } else {
+        renderMuteIcon();
+        renderStep(0, { fromRefresh: false, flashUrl: false });
+      }
+    })();
+  </script>
+</body>
+</html>
